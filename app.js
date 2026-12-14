@@ -466,6 +466,10 @@ app.get('/gostinaya', (req, res) => {
         const lang = publicLanguageFromRequest(req);
         const guestReadEnabled = isGuestReadEnabled();
 
+        if (guestReadEnabled) {
+            res.set('X-Robots-Tag', 'index, follow');
+        }
+
         return res.render('public-lounge', {
             title: lang === 'en' ? 'The Lounge' : 'Гостиная',
             layout: 'layouts/public',

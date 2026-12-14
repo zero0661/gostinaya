@@ -64,6 +64,7 @@ test('returnTo whitelist covers guest-readable destinations only', () => {
     assert.equal(normalizeAuthReturnTo('/gostinaya/topic/12'), '/gostinaya/topic/12');
     assert.equal(normalizeAuthReturnTo('/gostinaya/article/abc-123'), '/gostinaya/article/abc-123');
     assert.equal(normalizeAuthReturnTo('/gostinaya/member/7'), '/gostinaya/member/7');
+    assert.equal(normalizeAuthReturnTo('/gostinaya/members'), '/gostinaya/members');
     assert.equal(normalizeAuthReturnTo('/gostinaya/hall'), '/gostinaya/hall');
     assert.equal(normalizeAuthReturnTo('/gostinaya/discussions'), '/gostinaya/discussions');
 
