@@ -20,11 +20,19 @@
     </div>
 
     <% if (!message.hidden_at) { %>
+    <% const guestReader = !currentGuest; %>
     <div class="message-actions topic-message-actions">
+        <% if (guestReader) { %>
+            <a class="reply-button" href="/gostinaya/login?returnTo=<%= encodeURIComponent('/gostinaya/topic/' + topicId) %>">
+                <span data-lang="ru">Ответить</span>
+                <span data-lang="en">Reply</span>
+            </a>
+        <% } else { %>
         <button type="button" class="reply-button" data-message-id="<%= message.id %>" data-author="<%= message.author %>">
             <span data-lang="ru">Ответить</span>
             <span data-lang="en">Reply</span>
         </button>
+        <% } %>
 
         <% if (Number(currentUserId) === Number(message.author_id)) { %>
             <a href="/gostinaya/message/<%= message.id %>/edit">
@@ -34,6 +42,7 @@
         <% } %>
     </div>
 
+    <% if (!guestReader) { %>
     <details class="report-control">
         <summary>
             <span data-lang="ru">Пожаловаться</span>
@@ -49,6 +58,7 @@
             </button>
         </form>
     </details>
+    <% } %>
     <% } %>
 
     <div class="reply-form-slot" data-message-id="<%= message.id %>"></div>

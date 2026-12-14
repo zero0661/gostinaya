@@ -156,7 +156,7 @@
                   <% if (topic.preview) { %><p class="topic-preview"><%= topic.preview %><%= topic.preview.length >= 140 ? '…' : '' %></p><% } %>
                 <% } %>
 
-                <% if (Number(topic.unread_count || 0) > 0) { %><span class="topic-unread" data-lang="ru">Новое: <%= topic.unread_count %></span><span class="topic-unread" data-lang="en">New: <%= topic.unread_count %></span><% } %>
+                <% if (currentGuest && Number(topic.unread_count || 0) > 0) { %><span class="topic-unread" data-lang="ru">Новое: <%= topic.unread_count %></span><span class="topic-unread" data-lang="en">New: <%= topic.unread_count %></span><% } %>
               </div>
 
               <div class="topic-meta">

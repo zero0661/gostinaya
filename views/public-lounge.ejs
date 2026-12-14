@@ -34,6 +34,10 @@
         <li>влиять на развитие проекта.</li>
       </ul>
 
+      <% if (typeof guestReadEnabled !== 'undefined' && guestReadEnabled) { %>
+      <p class="guest-read-note">Читать можно и без регистрации: обсуждения статей и новости проекта открыты для чтения.</p>
+      <% } %>
+
       <h2>Гостиная развивается</h2>
 
       <p>
@@ -46,6 +50,9 @@
       <div class="welcome-actions">
         <a class="welcome-primary" href="/gostinaya/login">Войти</a>
         <a class="welcome-secondary" href="/gostinaya/register">Зарегистрироваться</a>
+        <% if (typeof guestReadEnabled !== 'undefined' && guestReadEnabled) { %>
+        <a class="welcome-secondary" href="/gostinaya/hall">Смотреть обсуждения</a>
+        <% } %>
       </div>
     </div>
 
@@ -69,6 +76,10 @@
         <li>help shape the project’s development.</li>
       </ul>
 
+      <% if (typeof guestReadEnabled !== 'undefined' && guestReadEnabled) { %>
+      <p class="guest-read-note">You can also read without an account: article discussions and project news are open to everyone.</p>
+      <% } %>
+
       <h2>The Lounge is evolving</h2>
 
       <p>
@@ -81,6 +92,9 @@
       <div class="welcome-actions">
         <a class="welcome-primary" href="/gostinaya/login?lang=en">Sign in</a>
         <a class="welcome-secondary" href="/gostinaya/register?lang=en">Register</a>
+        <% if (typeof guestReadEnabled !== 'undefined' && guestReadEnabled) { %>
+        <a class="welcome-secondary" href="/gostinaya/hall?lang=en">Browse discussions</a>
+        <% } %>
       </div>
     </div>
   </div>
