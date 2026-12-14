@@ -1,0 +1,79 @@
+<section class="profile-page moderation-page">
+  <header class="profile-header">
+    <p class="profile-eyebrow"><a href="/gostinaya/moderation"><span data-lang="ru">Модерация</span><span data-lang="en">Moderation</span></a></p>
+    <h1><span data-lang="ru">Обсуждения</span><span data-lang="en">Discussions</span></h1>
+  </header>
+
+  <form class="moderation-filter" method="get">
+    <input type="search" name="q" value="<%= search %>" data-placeholder-ru="Тема или автор" data-placeholder-en="Topic or author" placeholder="Тема или автор">
+    <select name="room">
+      <option value="" data-label-ru="Все разделы" data-label-en="All sections" <%= !room ? 'selected' : '' %>>All sections</option>
+      <option value="articles" data-label-ru="Обсуждения статей" data-label-en="Article discussions" <%= room === 'articles' ? 'selected' : '' %>>Article discussions</option>
+      <option value="news" data-label-ru="Новости проекта" data-label-en="Project news" <%= room === 'news' ? 'selected' : '' %>>Project news</option>
+      <option value="discussions" data-label-ru="Темы сообщества" data-label-en="Community topics" <%= room === 'discussions' ? 'selected' : '' %>>Community topics</option>
+    </select>
+    <button type="submit"><span data-lang="ru">Фильтр</span><span data-lang="en">Filter</span></button>
+  </form>
+
+  <%
+    function plural(number, one, few, many) {
+      const value = Math.abs(Number(number));
+      const lastTwo = value % 100;
+      const last = value % 10;
+      if (lastTwo >= 11 && lastTwo <= 14) return many;
+      if (last === 1) return one;
+      if (last >= 2 && last <= 4) return few;
+      return many;
+    }
+  %>
+
+  <div class="moderation-list">
+    <% topics.forEach(topic => { %>
+      <a class="profile-card moderation-item moderation-topic-link <%= topic.hidden_at ? 'is-danger' : '' %>" href="/gostinaya/moderation/discussions/<%= topic.id %>">
+        <div>
+          <h2><%= topic.title %></h2>
+          <p data-lang="ru">
+            №<%= topic.id %> ·
+            <%= topic.room === 'articles'
+              ? 'Обсуждение статьи · создано автоматически'
+              : topic.room === 'news'
+                ? `Новость проекта · Автор: ${topic.author}`
+                : `Тема сообщества · Автор: ${topic.author}` %>
+          </p>
+          <p data-lang="en">
+            #<%= topic.id %> ·
+            <%= topic.room === 'articles'
+              ? 'Article discussion · created automatically'
+              : topic.room === 'news'
+                ? `Project news · Author: ${topic.author}`
+                : `Community topic · Author: ${topic.author}` %>
+          </p>
+        </div>
+        <div class="moderation-flags">
+          <span data-lang="ru"><%= topic.messages_count %> <%= plural(topic.messages_count, 'сообщение', 'сообщения', 'сообщений') %></span>
+          <span data-lang="en"><%= topic.messages_count %> <%= Number(topic.messages_count) === 1 ? 'message' : 'messages' %></span>
+          <% if (topic.pinned) { %><strong><span data-lang="ru">Закреплена</span><span data-lang="en">Pinned</span></strong><% } %>
+          <% if (topic.closed) { %><strong><span data-lang="ru">Закрыта</span><span data-lang="en">Closed</span></strong><% } %>
+          <% if (topic.hidden_at) { %><strong><span data-lang="ru">Скрыта</span><span data-lang="en">Hidden</span></strong><% } %>
+          <% if (topic.open_reports) { %>
+            <strong data-lang="ru"><%= topic.open_reports %> <%= plural(topic.open_reports, 'жалоба', 'жалобы', 'жалоб') %></strong>
+            <strong data-lang="en"><%= topic.open_reports %> <%= Number(topic.open_reports) === 1 ? 'report' : 'reports' %></strong>
+          <% } %>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+
+<script>
+(function () {
+  function localizeModerationSelects() {
+    const lang = document.documentElement.dataset.loungeLang === 'en' ? 'en' : 'ru';
+    document.querySelectorAll('option[data-label-ru][data-label-en]').forEach(option => {
+      option.textContent = lang === 'en' ? option.dataset.labelEn : option.dataset.labelRu;
+    });
+  }
+  localizeModerationSelects();
+  document.addEventListener('lounge-language-change', localizeModerationSelects);
+})();
+</script>
+</section>
