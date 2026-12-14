@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="<%= typeof robotsMeta !== 'undefined' && robotsMeta ? robotsMeta : 'noindex, nofollow' %>">
 <title><%= title %> — Гостиная / The Lounge</title>
 <link rel="stylesheet" type="text/css" href="/gostinaya/public/gostinaya.css?v=20260815-1">
 <link rel="stylesheet" type="text/css" href="/gostinaya/public/gostinaya-logo.css?v=20260822-1">
 <link rel="stylesheet" type="text/css" href="/gostinaya/public/lounge-language.css?v=20260930-1">
 <link rel="stylesheet" type="text/css" href="/gostinaya/public/lounge-mobile-detail.css?v=20261001-1">
 <link rel="stylesheet" type="text/css" href="/gostinaya/public/lounge-message-spacing.css?v=20260925-1">
+<link rel="stylesheet" type="text/css" href="/gostinaya/public/lounge-guest.css?v=20261214-1">
 <script>
 (() => {
   const params = new URLSearchParams(window.location.search);

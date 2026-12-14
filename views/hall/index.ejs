@@ -1,4 +1,5 @@
 <section class="profile-page hall-page">
+  <% const hallIsGuest = !guest; %>
   <header class="profile-header hall-header">
     <p class="profile-eyebrow"><span data-lang="ru">Гостиная</span><span data-lang="en">The Lounge</span></p>
     <h1 data-lang="ru">Холл</h1>
@@ -11,8 +12,13 @@
 
   <section class="hall-intro" aria-labelledby="hall-welcome-title">
     <p class="hall-intro-greeting" id="hall-welcome-title">
-      <span data-lang="ru">Добро пожаловать, <strong><%= guest && guest.name ? guest.name : "участник" %></strong></span>
-      <span data-lang="en">Welcome, <strong><%= guest && guest.name ? guest.name : "member" %></strong></span>
+      <% if (hallIsGuest) { %>
+        <span data-lang="ru">Добро пожаловать в Гостиную!</span>
+        <span data-lang="en">Welcome to the Lounge!</span>
+      <% } else { %>
+        <span data-lang="ru">Добро пожаловать, <strong><%= guest.name %></strong></span>
+        <span data-lang="en">Welcome, <strong><%= guest.name %></strong></span>
+      <% } %>
     </p>
     <p class="hall-intro-text">
       <span data-lang="ru">Гостиная — тихое место для своих. Это не форум и не социальная сеть: здесь нет лайков, рейтингов и гонки за активностью. Здесь продолжают мысли после чтения статей, делятся историями, задают вопросы и разговаривают без спешки.</span>
@@ -20,6 +26,7 @@
     </p>
   </section>
 
+  <% if (!hallIsGuest) { %>
   <section class="hall-first-word" aria-labelledby="hall-first-word-title">
     <div class="hall-first-word-copy">
       <h2 id="hall-first-word-title"><span data-lang="ru">Первое слово</span><span data-lang="en">The First Word</span></h2>
@@ -28,6 +35,7 @@
     </div>
     <a class="hall-first-word-link" href="/gostinaya/discussions/new"><span data-lang="ru">Создать тему</span><span data-lang="en">Start a Topic</span></a>
   </section>
+  <% } %>
 
   <div class="hall-grid">
     <% const articleStats = roomStats?.articles; %>
@@ -91,15 +99,20 @@
     </a>
 
     <% const topicStats = roomStats?.discussions; %>
-    <a class="profile-card hall-card" href="/gostinaya/discussions">
+    <a class="profile-card hall-card" href="<%= hallIsGuest ? '/gostinaya/login?returnTo=%2Fgostinaya%2Fdiscussions' : '/gostinaya/discussions' %>">
       <span class="hall-card-icon">💬</span>
       <h2><span data-lang="ru">Темы сообщества</span><span data-lang="en">Community Topics</span></h2>
       <p class="hall-card-description"><span data-lang="ru">Разговоры, вопросы и идеи участников Гостиной.</span><span data-lang="en">Conversations, questions and ideas from Lounge members.</span></p>
       <div class="hall-card-stats">
-        <span data-lang="ru">💬 <%= topicStats?.topics || 0 %> тем</span>
-        <span data-lang="en">💬 <%= topicStats?.topics || 0 %> topics</span>
-        <span data-lang="ru">✉️ <%= topicStats?.messages || 0 %> сообщений</span>
-        <span data-lang="en">✉️ <%= topicStats?.messages || 0 %> messages</span>
+        <% if (hallIsGuest) { %>
+          <span data-lang="ru">🔒 Внутренний разговор участников</span>
+          <span data-lang="en">🔒 A members-only conversation</span>
+        <% } else { %>
+          <span data-lang="ru">💬 <%= topicStats?.topics || 0 %> тем</span>
+          <span data-lang="en">💬 <%= topicStats?.topics || 0 %> topics</span>
+          <span data-lang="ru">✉️ <%= topicStats?.messages || 0 %> сообщений</span>
+          <span data-lang="en">✉️ <%= topicStats?.messages || 0 %> messages</span>
+        <% } %>
       </div>
       <% if (topicStats?.lastTopicTitle) { %>
         <div class="hall-card-latest">
@@ -108,23 +121,58 @@
           <strong><%= topicStats.lastTopicTitle %></strong>
           <span><%= topicStats.lastAuthor %> · <%= topicStats.lastActivityAt %></span>
         </div>
+      <% } else if (hallIsGuest) { %>
+        <div class="hall-card-latest hall-card-latest-empty"><span data-lang="ru">Темы сообщества открываются после входа в Гостиную.</span><span data-lang="en">Community topics open after signing in to the Lounge.</span></div>
       <% } else { %>
         <div class="hall-card-latest hall-card-latest-empty"><span data-lang="ru">Тем пока нет.</span><span data-lang="en">No topics yet.</span></div>
       <% } %>
-      <span class="hall-card-link"><span data-lang="ru">Открыть темы →</span><span data-lang="en">View topics →</span></span>
+      <span class="hall-card-link"><span data-lang="ru"><%= hallIsGuest ? 'Войти, чтобы читать →' : 'Открыть темы →' %></span><span data-lang="en"><%= hallIsGuest ? 'Sign in to read →' : 'View topics →' %></span></span>
     </a>
 
-    <a class="profile-card hall-card hall-card-members" href="/gostinaya/members">
+    <a class="profile-card hall-card hall-card-members" href="<%= hallIsGuest ? '/gostinaya/login?returnTo=%2Fgostinaya%2Fmembers' : '/gostinaya/members' %>">
       <span class="hall-card-icon">👥</span>
       <h2><span data-lang="ru">Участники</span><span data-lang="en">Members</span></h2>
       <p class="hall-card-description"><span data-lang="ru">Люди, которые уже присоединились к Гостиной.</span><span data-lang="en">People who have already joined the Lounge.</span></p>
       <div class="hall-card-latest">
         <span class="hall-card-latest-label" data-lang="ru">Сообщество</span>
         <span class="hall-card-latest-label" data-lang="en">Community</span>
-        <strong data-lang="ru">Познакомьтесь с участниками</strong>
-        <strong data-lang="en">Meet the members of the Lounge</strong>
+        <strong data-lang="ru"><%= hallIsGuest ? 'Список участников открывается после входа' : 'Познакомьтесь с участниками' %></strong>
+        <strong data-lang="en"><%= hallIsGuest ? 'The member list opens after signing in' : 'Meet the members of the Lounge' %></strong>
       </div>
-      <span class="hall-card-link"><span data-lang="ru">Открыть список →</span><span data-lang="en">View members →</span></span>
+      <span class="hall-card-link"><span data-lang="ru"><%= hallIsGuest ? 'Войти, чтобы читать →' : 'Открыть список →' %></span><span data-lang="en"><%= hallIsGuest ? 'Sign in to read →' : 'View members →' %></span></span>
     </a>
   </div>
+
+  <% if (hallIsGuest && recentActivity && recentActivity.length) { %>
+  <section class="hall-recent" aria-labelledby="hall-recent-title">
+    <div class="room-panel-header hall-recent-header">
+      <h2 id="hall-recent-title">
+        <span data-lang="ru">Последние открытые обсуждения</span>
+        <span data-lang="en">Latest Public Discussions</span>
+      </h2>
+      <p>
+        <span data-lang="ru">Читать можно свободно, без регистрации.</span>
+        <span data-lang="en">Open to read, no sign-up needed.</span>
+      </p>
+    </div>
+    <ul class="hall-recent-list">
+      <% recentActivity.forEach(function (item) { %>
+        <li class="hall-recent-item">
+          <span class="hall-recent-room"><%= item.room === 'news' ? '📣' : '📚' %></span>
+          <div class="hall-recent-body">
+            <a href="/gostinaya/topic/<%= item.topic_id %>"><%= item.title %></a>
+            <small>
+              <% if (item.activity_type === 'reply') { %>
+                <span data-lang="ru">Ответ участника</span><span data-lang="en">Reply by</span>
+              <% } else { %>
+                <span data-lang="ru">Тема от</span><span data-lang="en">Topic by</span>
+              <% } %>
+              <%= item.author %> · <%= formatMoscowDateTime(item.activity_at) %>
+            </small>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% } %>
 </section>

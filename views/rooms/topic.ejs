@@ -1,4 +1,5 @@
 <section class="profile-page room-page topic-page">
+    <% const topicIsGuest = !currentGuest; %>
 
     <% if (reported) { %>
         <p class="profile-success"><span data-lang="ru">Жалоба передана модератору.</span><span data-lang="en">Your report was sent to a moderator.</span></p>
@@ -102,7 +103,7 @@
                     </div>
                 <% } %>
 
-                <% if (!messages[0].hidden_at) { %>
+                <% if (!messages[0].hidden_at && !topicIsGuest) { %>
                 <details class="report-control">
                     <summary><span data-lang="ru">Пожаловаться</span><span data-lang="en">Report</span></summary>
                     <form method="post" action="/gostinaya/reports">
@@ -170,6 +171,9 @@
 
     <% if (!topic.closed) { %>
         <div id="reply-form-home"></div>
+        <% if (topicIsGuest) { %>
+            <%- include('partials/guest-invite', { returnTo: '/gostinaya/topic/' + topic.id }) %>
+        <% } else { %>
         <section class="profile-card room-panel topic-panel topic-composer" id="reply-composer">
             <div class="room-panel-header"><div><h2 id="reply-form-title">
                 <% if (topic.room === 'articles') { %><span data-lang="ru">Оставить комментарий</span><span data-lang="en">Leave a Comment</span>
@@ -190,6 +194,7 @@
                 </div>
             </form>
         </section>
+        <% } %>
     <% } %>
 
     <nav class="room-navigation">

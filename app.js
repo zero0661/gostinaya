@@ -21,6 +21,12 @@ import { newsletterPublication } from './services/NewsletterPublication.js';
 import { createArticleDiscussionRedirectHandler } from './controllers/ArticleDiscussionController.js';
 import requireGuest from './middleware/requireGuest.js';
 import { preventLoungePageCaching, redirectAuthenticatedGuest } from './middleware/authNavigation.js';
+import {
+    PUBLIC_READ_ROOMS,
+    isGuestReadEnabled,
+    isPublicRoom,
+    requireGuestOrPublic
+} from './middleware/guestMode.js';
 import moderationRouter from './routes/moderation.js';
 import reportsRouter from './routes/reports.js';
 import translationsRouter from './routes/translations.js';
@@ -458,11 +464,18 @@ app.post('/gostinaya/verify-email', async (req, res, next) => {
 app.get('/gostinaya', (req, res) => {
     if (!req.session.guest?.id) {
         const lang = publicLanguageFromRequest(req);
+        const guestReadEnabled = isGuestReadEnabled();
+
+        if (guestReadEnabled) {
+            res.set('X-Robots-Tag', 'index, follow');
+        }
 
         return res.render('public-lounge', {
             title: lang === 'en' ? 'The Lounge' : 'Гостиная',
             layout: 'layouts/public',
-            lang
+            lang,
+            guestReadEnabled,
+            robotsMeta: guestReadEnabled ? 'index, follow' : ''
         });
     }
 
@@ -483,11 +496,18 @@ app.get('/gostinaya/welcome', requireGuest, (req, res) => {
     });
 });
 
-app.get('/gostinaya/hall', requireGuest, async (req, res, next) => {
+app.get('/gostinaya/hall', requireGuestOrPublic, async (req, res, next) => {
   try {
+    const hallGuestReadOnly = !req.session.guest?.id;
+    const hallRoomFilter = hallGuestReadOnly && isGuestReadEnabled() ? PUBLIC_READ_ROOMS : null;
+
+    if (hallGuestReadOnly && isGuestReadEnabled()) {
+        res.set('X-Robots-Tag', 'index, follow');
+    }
+
     const [recentActivity, roomStats, articleDiscussions] = await Promise.all([
-        DiscussionRepository.getRecentActivity(15),
-        DiscussionRepository.getRoomStats(),
+        DiscussionRepository.getRecentActivity(15, hallRoomFilter),
+        DiscussionRepository.getRoomStats(hallRoomFilter),
         ArticleDiscussionListService.list()
     ]);
 
@@ -521,7 +541,9 @@ app.get('/gostinaya/hall', requireGuest, async (req, res, next) => {
       recentActivity,
       roomStats,
       latestArticle,
-      guest: req.session.guest
+      guest: req.session.guest,
+      guestReadOnly: hallGuestReadOnly,
+      robotsMeta: hallGuestReadOnly && isGuestReadEnabled() ? 'index, follow' : ''
     });
   } catch (error) {
     next(error);
@@ -530,7 +552,7 @@ app.get('/gostinaya/hall', requireGuest, async (req, res, next) => {
 
 app.get('/gostinaya/members', async (req, res, next) => {
     if (!req.session.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     try {
@@ -547,7 +569,7 @@ app.get('/gostinaya/members', async (req, res, next) => {
 
 app.get('/gostinaya/member/:id', async (req, res, next) => {
     if (!req.session.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     try {
@@ -572,7 +594,7 @@ app.get('/gostinaya/member/:id', async (req, res, next) => {
 
 app.get('/gostinaya/profile', async (req, res, next) => {
     if (!req.session.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     try {
@@ -596,7 +618,7 @@ app.get('/gostinaya/profile', async (req, res, next) => {
 
 app.post('/gostinaya/profile', async (req, res, next) => {
     if (!req.session.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     const name = String(req.body.name || '').trim().slice(0, 80);
@@ -637,7 +659,7 @@ app.post('/gostinaya/profile', async (req, res, next) => {
 
 app.get('/gostinaya/notifications', async (req, res, next) => {
     if (!req.session?.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     try {
@@ -660,7 +682,7 @@ app.post(
     '/gostinaya/notifications/read-all',
     async (req, res, next) => {
         if (!req.session?.guest?.id) {
-            return res.redirect('/gostinaya/login');
+            return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
         }
 
         try {
@@ -677,7 +699,7 @@ app.post(
 
 app.get('/gostinaya/notifications/:id/open', async (req, res, next) => {
     if (!req.session?.guest?.id) {
-        return res.redirect('/gostinaya/login');
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
     }
 
     try {
@@ -833,15 +855,23 @@ app.post('/gostinaya/topic/:id/messages', messagePublicationRateLimit, async (re
 });
 
 app.get('/gostinaya/topic/:id', async (req, res, next) => {
-    if (!req.session.guest?.id) {
-        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
-    }
-
     try {
         const topic = await DiscussionRepository.getTopic(req.params.id);
 
         if (!topic) {
             return res.status(404).send('Тема не найдена');
+        }
+
+        const topicGuestReadOnly = !req.session.guest?.id;
+
+        // Гость читает только обсуждения статей и новости проекта;
+        // темы сообщества — внутренний разговор, только для участников.
+        if (topicGuestReadOnly && !(isGuestReadEnabled() && isPublicRoom(topic.room))) {
+            return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
+        }
+
+        if (topicGuestReadOnly) {
+            res.set('X-Robots-Tag', 'index, follow');
         }
 
         const [messages, articleDiscussionRaw] = await Promise.all([
@@ -874,7 +904,7 @@ app.get('/gostinaya/topic/:id', async (req, res, next) => {
             }
         }
 
-        if (messages.length) {
+        if (!topicGuestReadOnly && messages.length) {
             await DiscussionRepository.markTopicRead(
                 req.session.guest.id,
                 topic.id,
@@ -887,8 +917,10 @@ app.get('/gostinaya/topic/:id', async (req, res, next) => {
             topic,
             messages,
             articleDiscussion,
-            currentUserId: req.session.guest.id,
-            reported: req.query.reported === '1'
+            currentUserId: req.session.guest?.id || null,
+            reported: req.query.reported === '1',
+            guestReadOnly: topicGuestReadOnly,
+            robotsMeta: topicGuestReadOnly && isGuestReadEnabled() ? 'index, follow' : ''
         });
     } catch (error) {
         next(error);
@@ -1142,12 +1174,22 @@ app.post('/gostinaya/:room/new', topicPublicationRateLimit, async (req, res, nex
     }
 });
 
-app.get('/gostinaya/:room', requireGuest, async (req, res, next) => {
+app.get('/gostinaya/:room', requireGuestOrPublic, async (req, res, next) => {
     const roomKey = req.params.room;
     const room = rooms[roomKey];
 
     if (!room) {
         return res.status(404).send('Комната не найдена');
+    }
+
+    const roomGuestReadOnly = !req.session.guest?.id;
+
+    if (roomGuestReadOnly && !(isGuestReadEnabled() && isPublicRoom(roomKey))) {
+        return res.redirect(addReturnTo('/gostinaya/login', req.originalUrl));
+    }
+
+    if (roomGuestReadOnly) {
+        res.set('X-Robots-Tag', 'index, follow');
     }
 
     try {
@@ -1161,7 +1203,7 @@ app.get('/gostinaya/:room', requireGuest, async (req, res, next) => {
             roomKey === 'articles'
                 ? ArticleDiscussionListService.list()
                 : Promise.resolve([]),
-            DiscussionRepository.getRecentActivity(10)
+            DiscussionRepository.getRecentActivity(10, roomGuestReadOnly ? PUBLIC_READ_ROOMS : null)
         ]);
 
         let enrichedArticleDiscussions = articleDiscussions;
@@ -1213,12 +1255,14 @@ app.get('/gostinaya/:room', requireGuest, async (req, res, next) => {
         res.render('rooms/gostinaya', {
             ...room,
             roomKey,
-            canCreateTopic:
-                roomKey === 'discussions' ||
-                (roomKey === 'news' && isModerator(req.session.guest.role)),
+            canCreateTopic: !roomGuestReadOnly &&
+                (roomKey === 'discussions' ||
+                (roomKey === 'news' && isModerator(req.session.guest.role))),
             topics,
             articleDiscussions: enrichedArticleDiscussions,
-            recentActivity
+            recentActivity,
+            guestReadOnly: roomGuestReadOnly,
+            robotsMeta: roomGuestReadOnly ? 'index, follow' : ''
         });
     } catch (error) {
         next(error);

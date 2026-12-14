@@ -1,4 +1,4 @@
-const ALLOWED_RETURN_TO = /^\/gostinaya\/(?:article\/[^/?#]+|topic\/\d+)(?:[?#].*)?$/;
+const ALLOWED_RETURN_TO = /^\/gostinaya\/(?:article\/[^/?#]+|topic\/\d+|member\/\d+|hall|articles|news|discussions|members)(?:[?#].*)?$/;
 
 export function normalizeAuthReturnTo(value) {
     const returnTo = String(value || '').trim();

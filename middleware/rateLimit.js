@@ -144,3 +144,11 @@ export const reportPublicationRateLimit = createRateLimiter({
     max: 10,
     keyGenerator: guestOrIp
 });
+
+// Перевод обсуждений для гостей: кэш в SQLite смягчает стоимость,
+// но лимит удерживает массовые вызовы OpenAI с одного IP.
+export const translationRateLimit = createRateLimiter({
+    windowMs: 10 * MINUTE,
+    max: 30,
+    keyGenerator: guestOrIp
+});

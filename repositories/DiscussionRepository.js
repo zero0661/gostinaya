@@ -1,6 +1,7 @@
 import sqlite3 from 'sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { buildRoomFilterClause } from '../middleware/guestMode.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -135,7 +136,9 @@ export default {
         );
     },
 
-    async getRoomStats() {
+    async getRoomStats(rooms = null) {
+    const { clause, params: roomParams } = buildRoomFilterClause(rooms);
+
     const [counts, activity] = await Promise.all([
       all(
         `
@@ -146,11 +149,12 @@ export default {
         FROM discussion_topics t
         LEFT JOIN discussion_messages m ON m.topic_id = t.id
           AND m.hidden_at IS NULL
-        WHERE t.hidden_at IS NULL
+        WHERE t.hidden_at IS NULL${clause}
         GROUP BY t.room
-        `
+        `,
+        roomParams
       ),
-      this.getRecentActivity(1000)
+      this.getRecentActivity(1000, rooms)
     ]);
 
     const stats = {};
@@ -189,7 +193,9 @@ export default {
     return stats;
   },
 
-  async getRecentActivity(limit = 10) {
+  async getRecentActivity(limit = 10, rooms = null) {
+    const { clause, params: roomParams } = buildRoomFilterClause(rooms);
+
     return all(
       `
       SELECT
@@ -202,7 +208,7 @@ export default {
         t.created_at AS activity_at
       FROM discussion_topics t
       JOIN guests g ON g.id = t.author_id
-      WHERE t.hidden_at IS NULL
+      WHERE t.hidden_at IS NULL${clause}
 
       UNION ALL
 
@@ -217,7 +223,7 @@ export default {
       FROM discussion_messages m
       JOIN discussion_topics t ON t.id = m.topic_id
       JOIN guests g ON g.id = m.author_id
-      WHERE t.hidden_at IS NULL
+      WHERE t.hidden_at IS NULL${clause}
         AND m.hidden_at IS NULL
         AND m.id != (
         SELECT MIN(first_message.id)
@@ -229,7 +235,7 @@ export default {
       ORDER BY activity_at DESC
       LIMIT ?
       `,
-      [limit]
+      [...roomParams, ...roomParams, limit]
     );
   },
 

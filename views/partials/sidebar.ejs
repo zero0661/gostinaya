@@ -5,9 +5,11 @@
             🏡 <span data-lang="ru">Холл</span><span data-lang="en">Hall</span>
         </a>
 
+        <% if (currentGuest) { %>
         <a href="/gostinaya/members">
             👥 <span data-lang="ru">Участники</span><span data-lang="en">Members</span>
         </a>
+        <% } %>
 
         <a href="/gostinaya/articles">
             📚 <span data-lang="ru">Обсуждение статей</span><span data-lang="en">Article Discussions</span>
@@ -16,11 +18,24 @@
         <a href="/gostinaya/news">
             📣 <span data-lang="ru">Новости проекта</span><span data-lang="en">Project News</span>
         </a>
-    
+
+        <% if (currentGuest) { %>
         <a href="/gostinaya/discussions">
             💬 <span data-lang="ru">Темы сообщества</span><span data-lang="en">Community Topics</span>
         </a>
+        <% } %>
 
+        <% if (!currentGuest) { %>
+        <hr>
+        <a class="sidebar-signin" href="/gostinaya/login">
+            🔑 <span data-lang="ru">Войти в Гостиную</span><span data-lang="en">Sign in to the Lounge</span>
+        </a>
+        <a href="/gostinaya/register">
+            ✨ <span data-lang="ru">Регистрация</span><span data-lang="en">Register</span>
+        </a>
+        <% } %>
+
+        <% if (currentGuest) { %>
         <hr>
 
         <a href="/gostinaya/profile">
@@ -33,6 +48,7 @@
                 <span class="notification-badge"><%= notificationUnreadCount %></span>
             <% } %>
         </a>
+        <% } %>
 
         <% if (currentGuest && ['admin', 'moderator'].includes(currentGuest.role)) { %>
             <hr>

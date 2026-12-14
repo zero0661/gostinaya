@@ -1,0 +1,22 @@
+<aside class="profile-card room-panel topic-panel guest-invite">
+    <div class="room-panel-header"><div><h2>
+        <span data-lang="ru">Хотите присоединиться к разговору?</span>
+        <span data-lang="en">Want to join the conversation?</span>
+    </h2></div></div>
+
+    <p class="guest-invite-text">
+        <span data-lang="ru">Читать можно свободно и без регистрации. Говорить — со своими: Гостиная — камерное сообщество проекта «После логина», без лайков, рейтингов и гонки за вниманием. Войдите или создайте аккаунт — это недолго.</span>
+        <span data-lang="en">Reading is open to everyone, no sign-up needed. Speaking is for members: the Lounge is the quiet community of the After Login project — no likes, no rankings, no race for attention. Sign in or create an account, it takes a minute.</span>
+    </p>
+
+    <div class="guest-invite-actions">
+        <a class="welcome-primary" href="/gostinaya/login<%= typeof returnTo !== 'undefined' && returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '' %>">
+            <span data-lang="ru">Войти</span>
+            <span data-lang="en">Sign in</span>
+        </a>
+        <a class="welcome-secondary" href="/gostinaya/register<%= typeof returnTo !== 'undefined' && returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '' %>">
+            <span data-lang="ru">Зарегистрироваться</span>
+            <span data-lang="en">Register</span>
+        </a>
+    </div>
+</aside>

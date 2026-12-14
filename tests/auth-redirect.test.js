@@ -13,7 +13,16 @@ test('accepts only internal article and topic return paths', () => {
     );
     assert.equal(normalizeAuthReturnTo('https://evil.example'), '');
     assert.equal(normalizeAuthReturnTo('//evil.example'), '');
-    assert.equal(normalizeAuthReturnTo('/gostinaya/hall'), '');
+
+    // Guest mode 2.0: guests bounce to sign-in from member pages and rooms,
+    // so those paths are now valid return targets after login.
+    assert.equal(normalizeAuthReturnTo('/gostinaya/hall'), '/gostinaya/hall');
+    assert.equal(normalizeAuthReturnTo('/gostinaya/member/7'), '/gostinaya/member/7');
+    assert.equal(normalizeAuthReturnTo('/gostinaya/discussions'), '/gostinaya/discussions');
+
+    // Still closed: profile/notifications are never a guest destination.
+    assert.equal(normalizeAuthReturnTo('/gostinaya/profile'), '');
+    assert.equal(normalizeAuthReturnTo('/gostinaya/notifications'), '');
 });
 
 test('adds a safely encoded return path to an auth URL', () => {
